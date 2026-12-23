@@ -40,14 +40,14 @@ Private windows are excluded. Snoozed tabs, including their session history, are
 
 ### With Sine
 
-In Sine's settings, turn on **Enable installing JS from unofficial sources**, then install from the repository URL (`j-gaertig/tab-snooze-zen`, or a pinned `j-gaertig/tab-snooze-zen/tree/<tag>`) and restart Zen. Sine reads [`theme.json`](theme.json) and loads the script straight from its copy of the repository, so `install.sh` is not needed.
+In Sine's settings, turn on **Enable installing JS from unofficial sources**, then install from the repository URL (`jndotg/tab-snooze-zen`, or a pinned `jndotg/tab-snooze-zen/tree/<tag>`) and restart Zen. Sine reads [`theme.json`](theme.json) and loads the script straight from its copy of the repository, so `install.sh` is not needed.
 
 ### With fx-autoconfig
 
-Download a release archive from [Releases](https://github.com/j-gaertig/tab-snooze-zen/releases) or clone a pinned release tag (replace `<tag>` with a tag from Releases):
+Download a release archive from [Releases](https://github.com/jndotg/tab-snooze-zen/releases) or clone a pinned release tag (replace `<tag>` with a tag from Releases):
 
 ```bash
-git clone --branch <tag> --depth 1 https://github.com/j-gaertig/tab-snooze-zen.git
+git clone --branch <tag> --depth 1 https://github.com/jndotg/tab-snooze-zen.git
 cd tab-snooze-zen
 ```
 
