@@ -9,9 +9,16 @@
   Hide a tab for a while and get it back later, right where it was.
 </p>
 
+<div align="center">
+    <a href="https://zen-browser.app/">
+        <img width="240" alt="Made for Zen Browser Badge" src="https://raw.githubusercontent.com/heyitszenithyt/zen-browser-badges/fb14dcd72694b7176d141c774629df76af87514e/light/zen-badge-light.png" />
+    </a>
+</div>
+
 <p align="center">
   <a href="#installation"><strong>Install</strong></a> ·
   <a href="#settings">Settings</a> ·
+  <a href="#contributing">Contributing</a> ·
   <a href="LICENSE">License</a>
 </p>
 
@@ -19,72 +26,53 @@
   <img src="./assets/screenshot.png" width="100%" alt="Zen Browser with the Snoozed Library open beside the Zen homepage, showing tabs grouped by return date" />
 </a>
 
-Right-click a tab and choose **Snooze Tab**, or press Alt+Shift+S. The tab closes and comes back on its own in the same space when the time is up.
+Right-click a tab and choose **Snooze Tab**, or press `Alt+Shift+S`. The tab closes and reopens automatically in the same space when the time is up.
 
-- **Presets** for 1 hour, 3 hours, tomorrow, next week or indefinitely, or a custom time.
-- **Library section** to see, reschedule, wake or remove snoozed tabs.
-- **Survives restarts.**
-- **Essentials stay put**: a copy is snoozed and comes back as a normal tab.
-- **Undo** a snooze or removal from the notification. Use **Show** to jump to a returned tab.
-- **Returned tabs** have an alarm and an outline. Click the alarm to clear both without switching tabs, or open the tab to clear them automatically.
-
-> [!NOTE]
-> Built for Zen 1.24, tested on 1.26b with [Sine](https://github.com/CosmoCreeper/Sine). Alternatively, use [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig).
-
-Private windows are excluded. Snoozed tabs, including their session history, are stored in `zen-tab-snooze.json` in your profile. Uninstalling the mod keeps this file.
+- **Presets**: 1h, 3h, tomorrow, next week, indefinitely, or custom.
+- **Library**: view, reschedule, wake or remove snoozed tabs.
+- **Survives restarts**, with undo for snoozes and removals.
+- **Essentials** stay put (copy snoozed); **returned tabs** get an alarm marker.
 
 > [!IMPORTANT]
-> Unlike WebExtensions, `fx-autoconfig` scripts run in Zen's privileged browser chrome context without a sandbox. Inspect the files in `src/` and `install.sh` before installing or updating, and pin to a release tag or commit SHA.
+> This is not a regular extension: it runs inside Zen without a sandbox. Please look over `src/` and `install.sh` before installing or updating.
 
 ## Installation
 
-### With Sine
+### With Sine _(Recommended)_
 
-In Sine's settings, turn on **Enable installing JS from unofficial sources**, then install from the repository URL (`jndotg/tab-snooze-zen`, or a pinned `jndotg/tab-snooze-zen/tree/<tag>`) and restart Zen. Sine reads [`theme.json`](theme.json) and loads the script straight from its copy of the repository, so `install.sh` is not needed.
+1. Open Sine's settings and turn on **Enable installing JS from unofficial sources**.
+2. **Install** this mod via Sine's **From GitHub repo** option, using `jndotg/tab-snooze-zen`.
+3. **Restart** Zen to activate the mod.
 
-### With fx-autoconfig
+<details>
+<summary><strong>With fx-autoconfig</strong></summary>
 
-Download a release archive from [Releases](https://github.com/jndotg/tab-snooze-zen/releases) or clone a pinned release tag (replace `<tag>` with a tag from Releases):
+Prerequisite: [fx-autoconfig](https://github.com/MrOtherGuy/fx-autoconfig#install) has to be set up first.
 
-```bash
-git clone --branch <tag> --depth 1 https://github.com/jndotg/tab-snooze-zen.git
-cd tab-snooze-zen
-```
+1. **Clone** this repo: `git clone https://github.com/jndotg/tab-snooze-zen.git`
+2. **Quit** Zen.
+3. In a terminal in the cloned folder, run `./install.sh`.
+4. **Start** Zen again to activate the mod.
 
-Inspect `src/` and `install.sh`, quit Zen, and run:
+The shortcut can be changed in `about:keyboard`.
 
-```bash
-./install.sh
-```
-
-`install.sh` checks every file in `src/` against `SHA256SUMS` to catch corrupted or incomplete files, refuses symlinks, and installs files with `0644` permissions. Because `SHA256SUMS` lives in the same repository, compare it against the checksums published in the release notes (or verify a signed tag) if you want independent verification. Then start Zen. The shortcut can be changed in `about:keyboard`.
-
-Options for a specific profile folder or removing it again:
-
-```bash
-./install.sh --profile <dir>
-./install.sh --uninstall
-```
-
-You can also install manually without running the script: copy `src/JS/zen-tab-snooze.uc.mjs` into `<profile>/chrome/JS/`, copy `src/resources/zen-tab-snooze/` into `<profile>/chrome/resources/`, and delete `<profile>/startupCache`.
+</details>
 
 ## Settings
 
-Optional, in `about:config` (with Sine, also in this mod's settings dialog):
+All settings are optional. With Sine, change them in this mod's settings dialog. With fx-autoconfig, change them in `about:config`:
 
-| Preference | Default | |
+| Setting | Default | Description |
 | --- | --- | --- |
-| `zen.tab-snooze.presets` | `1h,3h,tomorrow,nextweek,indefinitely` | Menu entries. Also `evening`, `weekend` and durations like `30m` or `2d`. |
-| `zen.tab-snooze.morning-hour` | `9` | Hour for "tomorrow", "weekend" and "next week" (0 to 23). |
-| `zen.tab-snooze.evening-hour` | `18` | When "this evening" wakes. |
-| `zen.tab-snooze.system-notification` | `true` | Notify through the system when Zen isn't focused. |
-| `zen.tab-snooze.select-on-wake` | `false` | Switch to a tab when it comes back. |
+| **Presets**<br>`zen.tab-snooze.presets` | `1h,3h,tomorrow,nextweek,indefinitely` | Entries in the snooze menu. Also `evening`, `weekend`, `30m` or `2d`. |
+| **Morning hour**<br>`zen.tab-snooze.morning-hour` | `9` | Wake time for tomorrow, weekend and next week (0 to 23). |
+| **Evening hour**<br>`zen.tab-snooze.evening-hour` | `18` | Wake time for this evening (0 to 23). |
+| **System notification**<br>`zen.tab-snooze.system-notification` | `true` | Notify when Zen isn't focused. |
+| **Select on wake**<br>`zen.tab-snooze.select-on-wake` | `false` | Switch to the tab when it comes back. |
 
-## Development
+## Contributing
 
-Run `npm ci`, `npm test` and `npm run lint` (requires `uvx`). The Node tests cover persistence, recovery and concurrent changes without a browser.
-
-For end-to-end tests on Linux, start `tools/run-test-zen.sh --visible` with Zen and Sine or fx-autoconfig already installed. In another terminal run `python3 tools/mn.py jsfile tools/test.js`. The launcher copies the loader into a dedicated test profile, installs this checkout and enables Marionette on port 2829. The suite clears the **test profile's** snoozes. Use `ZTS_PROFILE` to choose a new directory or `FX_AUTOCONFIG_UTILS` to specify a different loader's `chrome/utils` folder.
+Issues and pull requests are welcome. Please note that this repo is not very actively worked on, so responses may take a while.
 
 ## License
 
