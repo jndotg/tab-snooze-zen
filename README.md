@@ -70,7 +70,7 @@ You can also install manually without running the script: copy `src/JS/zen-tab-s
 
 ## Settings
 
-Optional, in `about:config`:
+Optional, in `about:config` (with Sine, also in this mod's settings dialog):
 
 | Preference | Default | |
 | --- | --- | --- |

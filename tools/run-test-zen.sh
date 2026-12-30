@@ -45,9 +45,9 @@ fi
 if [[ -f "$profile/chrome/JS/sine.sys.mjs" ]]; then
   mods="$profile/chrome/sine-mods"
   mkdir -p "$mods/zen-tab-snooze"
-  cp -R "$here/src" "$here/theme.json" "$mods/zen-tab-snooze/"
+  cp -R "$here/src" "$here/theme.json" "$here/preferences.json" "$mods/zen-tab-snooze/"
   node -e 'const mod = require(process.argv[1]);
-    console.log(JSON.stringify({[mod.id]: {...mod, enabled: true, style: {}, preferences: ""}}))' \
+    console.log(JSON.stringify({[mod.id]: {...mod, enabled: true, style: {}}}))' \
     "$here/theme.json" > "$mods/mods.json"
 else
   "$here/install.sh" --profile "$profile" --no-verify --quiet

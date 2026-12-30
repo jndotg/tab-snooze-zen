@@ -16,13 +16,14 @@
  * remove it. Snoozed tabs survive restarts; the ones that came due while Zen
  * was closed come back on the next start.
  *
- * Optional prefs (about:config), all under "zen.tab-snooze.":
+ * Optional prefs (in Sine's settings dialog for this mod, or about:config),
+ * all under "zen.tab-snooze.":
  *   presets              string  "1h,3h,tomorrow,nextweek,indefinitely"
  *                                Comma separated. Named presets: evening,
  *                                tomorrow, weekend, nextweek, indefinitely.
  *                                Durations: 30m, 2h, 1d, 1w and so on.
- *   morning-hour         int     9    when "tomorrow", "weekend" and "next week" wake
- *   evening-hour         int     18   when "this evening" wakes
+ *   morning-hour         hour    9    when "tomorrow", "weekend" and "next week" wake
+ *   evening-hour         hour    18   when "this evening" wakes
  *   system-notification  bool    true also notify via the OS when Zen isn't focused
  *   select-on-wake       bool    false switch to the tab when it comes back
  */
@@ -52,10 +53,74 @@ const isPrivate = lazy.PrivateBrowsingUtils.isWindowPrivate(window);
 // --- Helpers -----------------------------------------------------------------
 
 const pref = {
-  int: (name, fallback) => Services.prefs.getIntPref(PREF + name, fallback),
-  bool: (name, fallback) => Services.prefs.getBoolPref(PREF + name, fallback),
-  str: (name, fallback) => Services.prefs.getStringPref(PREF + name, fallback),
+  // Sine's settings dialog may store a value as a string instead of the type
+  // it was set with in about:config, so read whatever type is actually there.
+  // (Pref types: 32 string, 64 int, 128 bool.)
+  int: (name, fallback) => {
+    const key = PREF + name;
+    const type = Services.prefs.getPrefType(key);
+    if (type === 32) {
+      const parsed = parseInt(Services.prefs.getStringPref(key, ""), 10);
+      return Number.isFinite(parsed) ? parsed : fallback;
+    }
+    return type === 64 ? Services.prefs.getIntPref(key, fallback) : fallback;
+  },
+  bool: (name, fallback) => {
+    const key = PREF + name;
+    const type = Services.prefs.getPrefType(key);
+    if (type === 128) {
+      return Services.prefs.getBoolPref(key, fallback);
+    }
+    if (type === 32) {
+      const value = Services.prefs.getStringPref(key, "").toLowerCase();
+      return value === "true" ? true : value === "false" ? false : fallback;
+    }
+    return type === 64 ? Services.prefs.getIntPref(key, fallback) !== 0 : fallback;
+  },
+  str: (name, fallback) => {
+    const key = PREF + name;
+    const type = Services.prefs.getPrefType(key);
+    if (type === 32) {
+      return Services.prefs.getStringPref(key, fallback);
+    }
+    if (type === 64) {
+      return String(Services.prefs.getIntPref(key));
+    }
+    return type === 128 ? String(Services.prefs.getBoolPref(key)) : fallback;
+  },
 };
+
+/**
+ * Sine's dropdowns store the wake hours as strings, and its label matching
+ * only works for values it wrote itself. Rewrite a legacy int hour as the
+ * same string, and drop values that are not a plain hour, so the dialog
+ * always shows the hour the mod actually uses. The meaning never changes:
+ * a dropped value fell back to the default before, too.
+ */
+function normalizeHourPrefs() {
+  for (const name of ["morning-hour", "evening-hour"]) {
+    const key = PREF + name;
+    const type = Services.prefs.getPrefType(key);
+    if (type === 64) {
+      const value = Services.prefs.getIntPref(key);
+      if (value >= 0 && value <= 23) {
+        Services.prefs.setStringPref(key, String(value));
+      } else {
+        Services.prefs.clearUserPref(key);
+      }
+    } else if (type === 32) {
+      const value = Services.prefs.getStringPref(key, "");
+      const hour = /^\d+$/.test(value) ? Number(value) : NaN;
+      if (!(hour >= 0 && hour <= 23)) {
+        Services.prefs.clearUserPref(key);
+      } else if (String(hour) !== value) {
+        Services.prefs.setStringPref(key, String(hour));
+      }
+    } else if (type === 128) {
+      Services.prefs.clearUserPref(key);
+    }
+  }
+}
 
 /**
  * Creates an element. Tags with an "html:" prefix are HTML, others XUL.
@@ -2049,6 +2114,7 @@ function step(name, fn) {
 /** Sets up this window, then lends it to TabSnooze for waking tabs. */
 async function init() {
   document.l10n?.addResourceIds(["zen-tab-snooze.ftl"]);
+  step("hour prefs", normalizeHourPrefs);
   step("styles", loadStyles);
   step("library", setupLibrarySection);
   step("keys", setupCommandsAndKeys);
